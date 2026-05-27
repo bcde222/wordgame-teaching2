@@ -1,204 +1,298 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>单词重组互动教学 - 学生端</title>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <style>
-        *{margin:0;padding:0;box-sizing:border-box}
-        body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;padding:16px;-webkit-tap-highlight-color:transparent}
-        .container{max-width:640px;margin:0 auto;background:#fff;padding:24px;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.12)}
-        .hidden{display:none!important}
-        h1{font-size:1.5em;color:#333;text-align:center}
-        .btn{padding:12px 24px;font-size:16px;cursor:pointer;border:none;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;width:100%}
-        .btn:active{transform:scale(.97);opacity:.85}
-        .btn-primary{background:#007bff;color:#fff}
-        .btn-success{background:#28a745;color:#fff}
-        .btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
-        .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px}
-        .conn{display:flex;align-items:center;gap:6px;font-size:.8em;padding:4px 10px;border-radius:16px}
-        .conn.on{background:rgba(40,167,69,.15);color:#155724}
-        .conn.off{background:rgba(220,53,69,.15);color:#721c24}
-        .conn .dot{width:8px;height:8px;border-radius:50%}
-        .conn.on .dot{background:#28a745;animation:pulse 1.5s infinite}
-        .conn.off .dot{background:#dc3545}
-        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-        .join-box{text-align:center;padding:20px 0}
-        .join-box input{border:2px solid #ddd;border-radius:10px;padding:14px 16px;font-size:1.1em;width:200px;text-align:center;letter-spacing:8px;font-weight:700;text-transform:uppercase;margin-bottom:16px;transition:border-color .2s}
-        .join-box input:focus{border-color:#28a745;outline:none}
-        .join-box .name-input{letter-spacing:1px;width:100%;max-width:280px}
-        .waiting{text-align:center;padding:48px 16px;color:#999}
-        .waiting .ico{font-size:64px;margin-bottom:12px;display:block}
-        .game{text-align:center;padding:12px 0}
-        .mode-tag{display:inline-block;background:#e8f5e9;color:#2e7d32;padding:4px 14px;border-radius:16px;font-size:.8em;margin-bottom:14px}
-        .scrambled-card{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:24px 16px;border-radius:12px;margin-bottom:20px}
-        .scrambled-card .hint{font-size:.78em;opacity:.85;margin-bottom:6px;display:block}
-        .scrambled-card .word{font-size:2em;font-weight:800;letter-spacing:6px;font-family:'Courier New',monospace;display:block;word-break:break-all}
-        .opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-        .opt-btn{padding:14px 8px;border:3px solid #e0e0e0;border-radius:12px;background:#fff;font-size:1.05em;font-weight:600;cursor:pointer;transition:all .12s;font-family:'Courier New',monospace;letter-spacing:1px;text-align:center}
-        .opt-btn:active{transform:scale(.96)}
-        .opt-btn.sel{border-color:#667eea;background:#667eea;color:#fff}
-        .opt-btn.correct{border-color:#28a745!important;background:#28a745!important;color:#fff!important}
-        .opt-btn.wrong{border-color:#dc3545!important;background:#dc3545!important;color:#fff!important}
-        .opt-btn:disabled{cursor:not-allowed;opacity:.7}
-        .result{padding:12px;border-radius:8px;font-weight:600;margin-top:12px;text-align:center;display:none}
-        .result.show{display:block}
-        .result.ok{background:#d4edda;color:#155724}
-        .result.no{background:#f8d7da;color:#721c24}
-        .reveal{text-align:center;padding:60px 16px}
-        .reveal .ico{font-size:64px;margin-bottom:12px;display:block}
-        .reveal .txt{font-size:1.1em;color:#333;font-weight:600}
-        @media(max-width:480px){.container{padding:16px}.opts-grid{grid-template-columns:1fr 1fr}}
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>英语抢答互动教学</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif}
+body{background:#1a1a2e;color:#fff;padding:20px;margin:0;min-height:100vh}
+.container{max-width:900px;margin:0 auto}
+.card{background:#27293d;padding:24px;border-radius:12px;margin-bottom:20px}
+button{padding:14px 24px;font-size:16px;margin:8px;background:#4a6cf7;color:white;border:none;border-radius:8px;cursor:pointer}
+button:active{opacity:.8}
+button:disabled{background:#666;cursor:not-allowed}
+.red{background:#e53935}
+.green{background:#28a745}
+select{padding:12px;font-size:16px;border-radius:8px;background:#fff;color:#333}
+#question{font-size:32px;font-weight:bold;margin:20px 0}
+#status{font-size:26px;margin:10px 0}
+#answer{font-size:28px;color:#ffab00;white-space:pre-line}
+input{padding:14px;font-size:16px;border-radius:8px;border:none;width:100%;max-width:300px;margin:8px 0}
+.hidden{display:none!important}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.opt-btn{padding:16px;font-size:18px;background:#333;border:2px solid #555;border-radius:10px;cursor:pointer;min-width:140px}
+.opt-btn:active{background:#4a6cf7}
+#stuStatus{font-size:20px;margin:10px 0;padding:12px;border-radius:8px}
+.stu-correct{background:rgba(40,167,69,.3);color:#28a745}
+.stu-wrong{background:rgba(229,57,53,.3);color:#e53935}
+</style>
 </head>
 <body>
 
-<div id="pageStudent" class="container">
-    <div class="top">
-        <h1>👨‍🎓 学生答题</h1>
-        <span class="conn" id="sConn"><span class="dot"></span><span>未连接</span></span>
-    </div>
+<!-- ========== 教师端 ========== -->
+<div id="pageTeacher" class="container hidden">
+<h1>🏆 英语抢答 - 教师端</h1>
+<div class="card">
+<p><strong>题型：</strong></p>
+<select id="mode">
+  <option value="en2cn">英译汉</option>
+  <option value="cn2en">汉译英</option>
+  <option value="fill">单词挖空填空</option>
+</select>
+<div class="btn-row" style="margin-top:12px">
+  <button onclick="nextQuestion()" id="nextBtn">📝 下一题</button>
+  <button onclick="resetRound()" class="red">🔄 重置本轮</button>
+</div>
+</div>
+<div class="card">
+<div id="question">点击下一题开始</div>
+<div id="status">等待抢答...</div>
+<div id="answer"></div>
+</div>
+</div>
 
-    <!-- 加入房间 -->
-    <div id="sJoin" class="join-box">
-        <h2 style="margin-bottom:16px">加入课堂</h2>
-        <input type="text" id="sRoomInput" placeholder="输入房间号" maxlength="6" inputmode="numeric" pattern="[0-9]*">
-        <input type="text" id="sNameInput" class="name-input" placeholder="输入你的名字" maxlength="20" style="margin-top:10px">
-        <button class="btn btn-success" style="margin-top:14px" onclick="sJoinRoom()" id="sJoinBtn">✅ 加入课堂</button>
-    </div>
-
-    <!-- 等待 -->
-    <div id="sWait" class="waiting hidden">
-        <span class="ico">⏳</span>
-        <p>已加入课堂，等待老师出题...</p>
-    </div>
-
-    <!-- 答题 -->
-    <div id="sGame" class="game hidden">
-        <span class="mode-tag">📝 乱序重组</span>
-        <div class="scrambled-card">
-            <span class="hint">请将以下字母重新排列成正确的单词：</span>
-            <span class="word" id="sWord"></span>
-        </div>
-        <div class="opts-grid" id="sOpts"></div>
-        <button class="btn btn-primary" id="sSubmitBtn" onclick="sSubmit()" disabled>📤 提交答案</button>
-        <div class="result" id="sResult"></div>
-    </div>
-
-    <!-- 公布答案 -->
-    <div id="sReveal" class="reveal hidden">
-        <span class="ico">🎯</span>
-        <p class="txt" id="sRevealText"></p>
-        <p style="color:#999;margin-top:8px">等待下一题...</p>
-    </div>
+<!-- ========== 学生端 ========== -->
+<div id="pageStudent" class="container hidden">
+<h1>🙋 英语抢答 - 学生端</h1>
+<div class="card">
+<p id="stuQuestion" style="font-size:28px;font-weight:bold;margin:16px 0">等待老师出题...</p>
+<div id="stuOpts" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0"></div>
+<input type="text" id="stuInput" placeholder="输入你的答案" class="hidden" style="max-width:250px;text-align:center">
+<button onclick="stuBuzz()" id="buzzBtn" class="green" style="font-size:22px;padding:16px 40px">🔔 点击抢答</button>
+<div id="stuStatus"></div>
+</div>
 </div>
 
 <script>
-let peer = null;
-let teacherConn = null;
-let sSelected = null;
-let sSubmitted = false;
+// ===== 教师端逻辑 =====
+const wordList = [
+{en:"employee",cn:"雇员,员工"},{en:"social",cn:"社会的"},{en:"reputation",cn:"声誉"},
+{en:"behavior",cn:"行为"},{en:"analyze",cn:"分析"},{en:"comfortable",cn:"舒适的"},
+{en:"treatment",cn:"治疗"},{en:"security",cn:"安全"},{en:"professional",cn:"专业的"},
+{en:"graduation",cn:"毕业"},{en:"tanker",cn:"油船"},{en:"submarine",cn:"潜艇"},
+{en:"welding",cn:"焊接"},{en:"container",cn:"集装箱"}
+];
 
-function sJoinRoom(){
-    const room=document.getElementById('sRoomInput').value.trim();
-    const name=document.getElementById('sNameInput').value.trim();
-    if(!room||room.length<4){document.getElementById('sRoomInput').style.borderColor='#dc3545';return;}
-    if(!name){document.getElementById('sNameInput').style.borderColor='#dc3545';return;}
-    document.getElementById('sRoomInput').style.borderColor='#ddd';
-    document.getElementById('sNameInput').style.borderColor='#ddd';
+let currentWord = null;
+let correctPart = "";
 
-    setConn('sConn','connecting');
-    document.getElementById('sJoinBtn').disabled=true;
-
-    peer=new Peer({debug:0});
-    peer.on('open',()=>{
-        const tId='wg'+room;
-        teacherConn=peer.connect(tId,{reliable:true});
-        teacherConn.on('open',()=>{
-            setConn('sConn','on');
-            teacherConn.send({type:'identity',name:name});
-            document.getElementById('sJoin').classList.add('hidden');
-            document.getElementById('sWait').classList.remove('hidden');
-        });
-        teacherConn.on('data',d=>{sHandleMsg(d);});
-        teacherConn.on('close',()=>{setConn('sConn','off');});
-        teacherConn.on('error',()=>{setConn('sConn','off');});
-    });
-    peer.on('error',e=>{
-        console.error('Student peer error:',e);
-        setConn('sConn','off');
-        document.getElementById('sJoinBtn').disabled=false;
-        alert('连接失败，请检查房间号是否正确');
-    });
+function makeBlank(word){
+  let mid = Math.floor(word.length/2);
+  correctPart = word.substr(mid,3);
+  return word.substr(0,mid)+"___"+word.substr(mid+3);
 }
 
-function sHandleMsg(d){
-    switch(d.type){
-        case 'question':
-            sSelected=null;sSubmitted=false;
-            document.getElementById('sWait').classList.add('hidden');
-            document.getElementById('sGame').classList.remove('hidden');
-            document.getElementById('sReveal').classList.add('hidden');
-            document.getElementById('sWord').textContent=d.scrambled;
-            document.getElementById('sResult').classList.remove('show');
-            document.getElementById('sSubmitBtn').disabled=true;
-            const labels='ABCD';
-            document.getElementById('sOpts').innerHTML=d.options.map((o,i)=>
-                `<button class="opt-btn" data-opt="${o}" onclick="sSelect(this,'${o}')">${labels[i]}. ${o}</button>`
-            ).join('');
-            break;
-        case 'result':
-            const r=document.getElementById('sResult');
-            if(d.correct){
-                r.className='result show ok';r.textContent='✅ 回答正确！太棒了！';
-            }else{
-                r.className='result show no';r.textContent='❌ 回答错误，正确答案：'+d.correctAnswer;
-            }
-            document.querySelectorAll('.opt-btn').forEach(b=>{
-                b.disabled=true;
-                if(b.dataset.opt===d.correctAnswer)b.classList.add('correct');
-                else if(b.dataset.opt===sSelected&&!d.correct)b.classList.add('wrong');
-            });
-            document.getElementById('sSubmitBtn').disabled=true;
-            break;
-        case 'reveal':
-            document.getElementById('sGame').classList.add('hidden');
-            document.getElementById('sReveal').classList.remove('hidden');
-            document.getElementById('sRevealText').textContent='正确答案：'+d.answer;
-            break;
-        case 'reset':
-            document.getElementById('sGame').classList.add('hidden');
-            document.getElementById('sReveal').classList.add('hidden');
-            document.getElementById('sWait').classList.remove('hidden');
-            sSelected=null;sSubmitted=false;
-            break;
+function nextQuestion(){
+  localStorage.setItem("lock", "0");
+  localStorage.setItem("raced", "0");
+  localStorage.setItem("user", "");
+  localStorage.setItem("result", "");
+  localStorage.setItem("studentAnswer", "");
+  currentWord = wordList[Math.floor(Math.random()*wordList.length)];
+  const mode = document.getElementById("mode").value;
+  let show = "";
+  correctPart = "";
+  if(mode==="en2cn") show = currentWord.en;
+  else if(mode==="cn2en") show = currentWord.cn;
+  else if(mode==="fill") show = makeBlank(currentWord.en);
+  document.getElementById("question").innerText = show;
+  document.getElementById("status").innerText = "等待抢答...";
+  document.getElementById("answer").innerText = "";
+  document.getElementById("nextBtn").disabled = true;
+  localStorage.setItem("mode", mode);
+  localStorage.setItem("q", show);
+  localStorage.setItem("correctPart", correctPart);
+  localStorage.setItem("answer", mode==="en2cn" ? currentWord.cn : currentWord.en);
+  localStorage.setItem("tNewQ", Date.now().toString());
+}
+
+function resetRound(){
+  localStorage.setItem("lock", "0");
+  localStorage.setItem("raced", "0");
+  localStorage.setItem("user", "");
+  localStorage.setItem("result", "");
+  localStorage.setItem("studentAnswer", "");
+  document.getElementById("status").innerText = "已重置，可抢答";
+  document.getElementById("answer").innerText = "";
+}
+
+// 教师监听
+setInterval(()=>{
+  const user = localStorage.getItem("user");
+  const res = localStorage.getItem("result");
+  const raced = localStorage.getItem("raced");
+  const studentAnswer = localStorage.getItem("studentAnswer");
+  const answer = localStorage.getItem("answer");
+  if(raced==="1" && user && !res){
+    document.getElementById("status").innerText = `🏆 ${user} 抢到了！`;
+  }
+  if(res){
+    let msg = res==="correct" ? `🏆 ${user} ✅ 回答正确` : `🏆 ${user} ❌ 回答错误`;
+    document.getElementById("status").innerText = msg;
+    document.getElementById("answer").innerText = `学生答案：${studentAnswer || '未作答'}\n正确答案：${answer}`;
+    document.getElementById("nextBtn").disabled = false;
+  }
+}, 300);
+
+// ===== 学生端逻辑 =====
+let stuName = "";
+let stuRaced = false;
+let lastQ = "";
+
+function initStudent(){
+  stuName = localStorage.getItem("stuName") || prompt("请输入你的名字：") || "学生";
+  localStorage.setItem("stuName", stuName);
+}
+
+function stuBuzz(){
+  const lock = localStorage.getItem("lock");
+  if(lock==="1"){ alert("已被别人抢到，等待下一题"); return; }
+  localStorage.setItem("lock", "1");
+  localStorage.setItem("raced", "1");
+  localStorage.setItem("user", stuName);
+  stuRaced = true;
+  document.getElementById("buzzBtn").disabled = true;
+  document.getElementById("buzzBtn").innerText = "已抢到，请作答！";
+
+  const mode = localStorage.getItem("mode");
+  if(mode==="fill"){
+    document.getElementById("stuInput").classList.remove("hidden");
+    document.getElementById("stuInput").focus();
+    document.getElementById("stuOpts").classList.add("hidden");
+  }else{
+    document.getElementById("stuInput").classList.add("hidden");
+    document.getElementById("stuOpts").classList.remove("hidden");
+  }
+}
+
+// 学生选择/提交
+document.getElementById("stuInput").addEventListener("keydown", function(e){
+  if(e.key==="Enter"){ stuSubmit(document.getElementById("stuInput").value); }
+});
+
+function stuOptClick(val){
+  stuSubmit(val);
+}
+
+function stuSubmit(val){
+  if(!stuRaced) return;
+  const answer = localStorage.getItem("answer") || "";
+  const studentAnswer = val.trim();
+  localStorage.setItem("studentAnswer", studentAnswer);
+
+  const mode = localStorage.getItem("mode");
+  let isCorrect = false;
+  if(mode==="fill"){
+    const correctPart = localStorage.getItem("correctPart") || "";
+    isCorrect = studentAnswer.toLowerCase() === correctPart.toLowerCase();
+  }else{
+    const answers = answer.split(/[,，]/).map(s=>s.trim().toLowerCase());
+    isCorrect = answers.includes(studentAnswer.toLowerCase());
+  }
+
+  localStorage.setItem("result", isCorrect ? "correct" : "wrong");
+
+  const el = document.getElementById("stuStatus");
+  if(isCorrect){
+    el.className = "stu-correct";
+    el.innerText = "✅ 回答正确！";
+  }else{
+    el.className = "stu-wrong";
+    el.innerText = `❌ 回答错误！正确答案：${answer}`;
+  }
+  document.getElementById("buzzBtn").innerText = "等待下一题...";
+  document.getElementById("stuInput").classList.add("hidden");
+}
+
+// 学生端轮询
+setInterval(()=>{
+  const newQ = localStorage.getItem("tNewQ") || "";
+  if(newQ !== lastQ){
+    lastQ = newQ;
+    stuRaced = false;
+    const q = localStorage.getItem("q") || "等待题目...";
+    const mode = localStorage.getItem("mode") || "en2cn";
+
+    document.getElementById("stuQuestion").innerText = q;
+    document.getElementById("stuStatus").innerText = "";
+    document.getElementById("stuStatus").className = "";
+    document.getElementById("buzzBtn").disabled = false;
+    document.getElementById("buzzBtn").innerText = "🔔 点击抢答";
+    document.getElementById("stuInput").classList.add("hidden");
+    document.getElementById("stuInput").value = "";
+
+    // 生成选项
+    if(mode==="en2cn" || mode==="cn2en"){
+      const answer = localStorage.getItem("answer") || "";
+      let opts = [answer];
+      const pool = wordList.map(w=>mode==="en2cn"?w.cn:w.en);
+      while(opts.length<4){
+        const r = pool[Math.floor(Math.random()*pool.length)];
+        if(!opts.includes(r)) opts.push(r);
+      }
+      opts.sort(()=>Math.random()-.5);
+      document.getElementById("stuOpts").classList.remove("hidden");
+      document.getElementById("stuOpts").innerHTML = opts.map(o=>
+        `<button class="opt-btn" onclick="stuOptClick('${o.replace(/'/g,"\\'")}')">${o}</button>`
+      ).join('');
+    }else{
+      document.getElementById("stuOpts").innerHTML = "";
     }
-}
+  }
 
-function sSelect(el,opt){
-    if(sSubmitted)return;
-    sSelected=opt;
-    document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('sel'));
-    el.classList.add('sel');
-    document.getElementById('sSubmitBtn').disabled=false;
-}
+  // 检查结果
+  const res = localStorage.getItem("result");
+  const raced = localStorage.getItem("raced");
+  const user = localStorage.getItem("user");
+  if(res && raced==="1" && user===stuName && !stuRaced){
+    const el = document.getElementById("stuStatus");
+    const answer = localStorage.getItem("answer") || "";
+    if(res==="correct"){
+      el.className = "stu-correct";
+      el.innerText = "✅ 回答正确！";
+    }else{
+      el.className = "stu-wrong";
+      el.innerText = `❌ 回答错误！正确答案：${answer}`;
+    }
+    document.getElementById("buzzBtn").innerText = "等待下一题...";
+    document.getElementById("stuInput").classList.add("hidden");
+  }
+}, 300);
 
-function sSubmit(){
-    if(!sSelected||sSubmitted||!teacherConn)return;
-    sSubmitted=true;
-    teacherConn.send({type:'answer',answer:sSelected});
-    document.getElementById('sSubmitBtn').disabled=true;
-}
-
-function setConn(id,state){
-    const el=document.getElementById(id);
-    if(!el)return;
-    if(state==='on')el.innerHTML='<span class="dot"></span><span>已连接</span>',el.className='conn on';
-    else if(state==='off')el.innerHTML='<span class="dot"></span><span>已断开</span>',el.className='conn off';
-    else el.innerHTML='<span class="dot"></span><span>连接中...</span>',el.className='conn off';
-    el.querySelector('.dot').style.background=state==='on'?'#28a745':state==='off'?'#dc3545':'#ffc107';
-}
+// ===== 角色切换 =====
+(function(){
+  const r = new URLSearchParams(location.search).get('role');
+  if(r==='teacher'){
+    document.getElementById('pageTeacher').classList.remove('hidden');
+    document.getElementById('pageStudent').classList.add('hidden');
+  }else if(r==='student'){
+    document.getElementById('pageStudent').classList.remove('hidden');
+    document.getElementById('pageTeacher').classList.add('hidden');
+    initStudent();
+  }else{
+    // 首页选择
+    document.getElementById('pageTeacher').classList.add('hidden');
+    document.getElementById('pageStudent').classList.add('hidden');
+    document.body.innerHTML = `
+    <div class="container" style="text-align:center;padding-top:60px">
+      <h1 style="font-size:2.2em;margin-bottom:10px">🏆 英语抢答互动教学</h1>
+      <p style="color:#aaa;margin-bottom:36px">教师出题 · 学生抢答 · 实时互动 · 无需服务器</p>
+      <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap">
+        <div onclick="location.href='?role=teacher'" style="background:#27293d;padding:32px 28px;border-radius:16px;cursor:pointer;width:220px;border-top:4px solid #4a6cf7">
+          <span style="font-size:48px;display:block;margin-bottom:12px">👩‍🏫</span>
+          <h2>教师端</h2>
+          <p style="color:#aaa;font-size:14px">出题 · 控制 · 查看抢答</p>
+        </div>
+        <div onclick="location.href='?role=student'" style="background:#27293d;padding:32px 28px;border-radius:16px;cursor:pointer;width:220px;border-top:4px solid #28a745">
+          <span style="font-size:48px;display:block;margin-bottom:12px">🙋</span>
+          <h2>学生端</h2>
+          <p style="color:#aaa;font-size:14px">抢答 · 答题 · 查看结果</p>
+        </div>
+      </div>
+    </div>`;
+  }
+})();
 </script>
 </body>
 </html>
